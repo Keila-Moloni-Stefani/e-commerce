@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-commerce Microservices Demo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 8px 32px rgba(31, 38, 135, 0.37);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .header h1 {
+            color: #2c3e50;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .service-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .service-section {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            border-left: 5px solid;
+        }
+
+        .warehouse-section {
+            border-left-color: #3498db;
+        }
+
+        .storefront-section {
+            border-left-color: #e74c3c;
+        }
+
+        .service-section h2 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .service-section h2::before {
+            content: "🏢";
+            font-size: 1.5rem;
+        }
+
+        .storefront-section h2::before {
+            content: "🏪";
+        }
+
+        .button-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        button {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .danger {
+            background: linear-gradient(45deg, #ff6b6b, #ee5a24);
+            box-shadow: 0 4px 15px rgba(255, 107, 107, 0.3);
+        }
+
+        .success {
+            background: linear-gradient(45deg, #00b894, #00cec9);
+            box-shadow: 0 4px 15px rgba(0, 184, 148, 0.3);
+        }
+
+        .result {
+            margin-top: 15px;
+            padding: 15px;
+            border-radius: 10px;
+            font-weight: 500;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .result.error {
+            background: linear-gradient(135deg, #ff6b6b, #ffeaa7);
+            color: #d63031;
+            border-left: 4px solid #d63031;
+        }
+
+        .result.success {
+            background: linear-gradient(135deg, #00b894, #55efc4);
+            color: #00b894;
+            border-left: 4px solid #00b894;
+        }
+
+        .order-section {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            border-left: 5px solid #f39c12;
+            margin-bottom: 30px;
+        }
+
+        .order-section h2 {
+            color: #2c3e50;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .order-section h2::before {
+            content: "🛒";
+            font-size: 1.5rem;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e6ed;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .products-section {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+
+        .products-section h2 {
+            color: #2c3e50;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .products-section h2::before {
+            content: "📦";
+            font-size: 1.5rem;
+        }
+
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .product-card {
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            border: 1px solid #dee2e6;
+            padding: 20px;
+            border-radius: 15px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .product-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+        }
+
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+
+        .product-card h3 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+        }
+
+        .product-info {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .info-item {
+            padding: 8px 12px;
+            background: rgba(102, 126, 234, 0.1);
+            border-radius: 8px;
+            font-size: 0.9rem;
+        }
+
+        .stock-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .stock-input {
+            width: 80px;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+
+        .stock-low {
+            border-left-color: #e74c3c;
+        }
+
+        .stock-ok {
+            border-left-color: #27ae60;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .status-indicator {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 20px;
+            border-radius: 10px;
+            color: white;
+            font-weight: bold;
+            z-index: 1000;
+            transform: translateX(400px);
+            transition: transform 0.3s ease;
+        }
+
+        .status-indicator.show {
+            transform: translateX(0);
+        }
+
+        @media (max-width: 768px) {
+            .service-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .product-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="status-indicator" id="statusIndicator"></div>
+    
+    <div class="container">
+        <div class="header">
+            <h1>E-commerce Microservices</h1>
+            <p>Demonstração da arquitetura de microsserviços com comunicação síncrona e assíncrona via RabbitMQ</p>
+        </div>
+        
+        <div class="service-grid">
+            <div class="service-section warehouse-section">
+                <h2>Warehouse Service</h2>
+                <div class="button-group">
+                    <button onclick="createSampleProducts()">Criar Produtos Exemplo</button>
+                    <button onclick="loadProducts()">Carregar Produtos</button>
+                    <button onclick="loadAvailableProducts()">Produtos Disponíveis</button>
+                </div>
+                <div id="warehouse-result" class="result"></div>
+            </div>
+            
+            <div class="service-section storefront-section">
+                <h2>Storefront Service</h2>
+                <div class="button-group">
+                    <button onclick="loadOrders()">Carregar Pedidos</button>
+                    <button onclick="testConnection()">Testar Conexão</button>
+                </div>
+                <div id="storefront-result" class="result"></div>
+            </div>
+        </div>
+        
+        <div class="order-section">
+            <h2>Criar Novo Pedido</h2>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="customerEmail">Email do Cliente:</label>
+                    <input type="email" id="customerEmail" placeholder="cliente@exemplo.com" required>
+                </div>
+                <div class="form-group">
+                    <label for="productSelect">Produto:</label>
+                    <select id="productSelect" required>
+                        <option value="">Selecione um produto</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="quantity">Quantidade:</label>
+                    <input type="number" id="quantity" min="1" value="1" required>
+                </div>
+                <div class="form-group">
+                    <label for="unitPrice">Preço Unitário:</label>
+                    <input type="number" id="unitPrice" step="0.01" min="0.01" readonly>
+                </div>
+            </div>
+            <button onclick="createOrder()">🛒 Criar Pedido</button>
+            <div id="order-result" class="result"></div>
+        </div>
+        
+        <div class="products-section">
+            <h2>Catálogo de Produtos</h2>
+            <div id="products-display" class="product-grid"></div>
+        </div>
+    </div>
+
+    <script>
+        const WAREHOUSE_URL = 'http://localhost:8080';
+        const STOREFRONT_URL = 'http://localhost:8081';
+        let currentProducts = [];
+
+        function showStatus(message, type = 'info') {
+            const indicator = document.getElementById('statusIndicator');
+            indicator.textContent = message;
+            indicator.className = `status-indicator show ${type}`;
+            
+            setTimeout(() => {
+                indicator.classList.remove('show');
+            }, 3000);
+        }
+
+        async function createSampleProducts() {
+            const sampleProducts = [
+                {
+                    name: "Smartphone Samsung Galaxy",
+                    description: "Smartphone Android com 128GB",
+                    price: 899.99,
+                    stockQuantity: 15,
+                    category: "Eletrônicos"
+                },
+                {
+                    name: "Notebook Dell Inspiron",
+                    description: "Notebook Intel i5, 8GB RAM, 256GB SSD",
+                    price: 2499.99,
+                    stockQuantity: 8,
+                    category: "Informática"
+                },
+                {
+                    name: "Fone Bluetooth JBL",
+                    description: "Fone de ouvido sem fio com cancelamento de ruído",
+                    price: 299.99,
+                    stockQuantity: 25,
+                    category: "Áudio"
+                },
+                {
+                    name: "Cafeteira Elétrica",
+                    description: "Cafeteira automática 12 xícaras",
+                    price: 159.99,
+                    stockQuantity: 0,
+                    category: "Casa"
+                }
+            ];
+
+            try {
+                const promises = sampleProducts.map(product => 
+                    fetch(`${WAREHOUSE_URL}/api/products`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(product)
+                    })
+                );
+
+                await Promise.all(promises);
+                showStatus('Produtos exemplo criados com sucesso!', 'success');
+                document.getElementById('warehouse-result').innerHTML = 
+                    '<div class="success">✅ Produtos exemplo criados com sucesso!</div>';
+                loadProducts();
+            } catch (error) {
+                showStatus('Erro ao criar produtos', 'error');
+                document.getElementById('warehouse-result').innerHTML = 
+                    `<div class="error">❌ Erro: ${error.message}</div>`;
+            }
+        }
+
+        async function loadProducts() {
+            try {
+                showStatus('Carregando produtos...', 'info');
+                const response = await fetch(`${WAREHOUSE_URL}/api/products`);
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: Verifique se o Warehouse Service está rodando na porta 8080`);
+                }
+                
+                const products = await response.json();
+                currentProducts = products;
+                
+                document.getElementById('warehouse-result').innerHTML = 
+                    `<div class="success">✅ Carregados ${products.length} produtos</div>`;
+                displayProducts(products);
+                updateProductSelect(products);
+                showStatus(`${products.length} produtos carregados`, 'success');
+            } catch (error) {
+                showStatus('Erro ao carregar produtos', 'error');
+                document.getElementById('warehouse-result').innerHTML = 
+                    `<div class="error">❌ Erro: ${error.message}</div>`;
+            }
+        }
+
+        async function loadAvailableProducts() {
+            try {
+                const response = await fetch(`${WAREHOUSE_URL}/api/products/available`);
+                if (!response.ok) throw new Error('Erro ao carregar produtos disponíveis');
+                
+                const products = await response.json();
+                currentProducts = products;
+                
+                document.getElementById('warehouse-result').innerHTML = 
+                    `<div class="success">✅ Carregados ${products.length} produtos disponíveis</div>`;
+                displayProducts(products);
+                updateProductSelect(products);
+            } catch (error) {
+                document.getElementById('warehouse-result').innerHTML = 
+                    `<div class="error">❌ Erro: ${error.message}</div>`;
+            }
+        }
+
+        async function loadOrders() {
+            try {
+                const response = await fetch(`${STOREFRONT_URL}/api/orders`);
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: Verifique se o Storefront Service está rodando na porta 8081`);
+                }
+                
+                const orders = await response.json();
+                document.getElementById('storefront-result').innerHTML = 
+                    `<div class="success">✅ Carregados ${orders.length} pedidos</div>`;
+                showStatus(`${orders.length} pedidos encontrados`, 'success');
+            } catch (error) {
+                document.getElementById('storefront-result').innerHTML = 
+                    `<div class="error">❌ Erro: ${error.message}</div>`;
+            }
+        }
+
+        async function testConnection() {
+            try {
+                // Testa warehouse
+                const warehouseResponse = await fetch(`${WAREHOUSE_URL}/api/products`);
+                const warehouseOk = warehouseResponse.ok;
+                
+                // Testa storefront
+                const storefrontResponse = await fetch(`${STOREFRONT_URL}/api/orders`);
+                const storefrontOk = storefrontResponse.ok;
+                
+                const status = `
+                    Warehouse (8080): ${warehouseOk ? '✅ Online' : '❌ Offline'}<br>
+                    Storefront (8081): ${storefrontOk ? '✅ Online' : '❌ Offline'}
+                `;
+                
+                document.getElementById('storefront-result').innerHTML = 
+                    `<div class="${warehouseOk && storefrontOk ? 'success' : 'error'}">${status}</div>`;
+            } catch (error) {
+                document.getElementById('storefront-result').innerHTML = 
+                    `<div class="error">❌ Erro na conexão: ${error.message}</div>`;
+            }
+        }
+
+        async function createOrder() {
+            const customerEmail = document.getElementById('customerEmail').value;
+            const productId = document.getElementById('productSelect').value;
+            const quantity = parseInt(document.getElementById('quantity').value);
+            const unitPrice = parseFloat(document.getElementById('unitPrice').value);
+
+            if (!customerEmail || !productId || !quantity || !unitPrice) {
+                document.getElementById('order-result').innerHTML = 
+                    '<div class="error">❌ Preencha todos os campos</div>';
+                return;
+            }
+
+            const selectedProduct = currentProducts.find(p => p.id == productId);
+            if (!selectedProduct) {
+                document.getElementById('order-result').innerHTML = 
+                    '<div class="error">❌ Produto não encontrado</div>';
+                return;
+            }
+
+            const orderRequest = {
+                customerEmail: customerEmail,
+                items: [{
+                    productId: parseInt(productId),
+                    productName: selectedProduct.name,
+                    unitPrice: unitPrice,
+                    quantity: quantity
+                }]
+            };
+
+            try {
+                showStatus('Criando pedido...', 'info');
+                const response = await fetch(`${STOREFRONT_URL}/api/orders`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(orderRequest)
+                });
+
+                if (response.ok) {
+                    const result = await response.json();
+                    const total = unitPrice * quantity;
+                    
+                    document.getElementById('order-result').innerHTML = 
+                        `<div class="success">✅ Pedido #${result.id} criado com sucesso!<br>
+                        Total: R$ ${total.toFixed(2)}</div>`;
+                    
+                    showStatus(`Pedido #${result.id} criado!`, 'success');
+                    
+                    // Limpar formulário
+                    document.getElementById('customerEmail').value = '';
+                    document.getElementById('quantity').value = '1';
+                    document.getElementById('productSelect').value = '';
+                    document.getElementById('unitPrice').value = '';
+                    
+                    // Recarregar produtos para mostrar estoque atualizado
+                    setTimeout(() => loadProducts(), 1000);
+                } else {
+                    const error = await response.text();
+                    document.getElementById('order-result').innerHTML = 
+                        `<div class="error">❌ Erro: ${error}</div>`;
+                }
+            } catch (error) {
+                document.getElementById('order-result').innerHTML = 
+                    `<div class="error">❌ Erro: ${error.message}</div>`;
+                showStatus('Erro ao criar pedido', 'error');
+            }
+        }
+
+        async function updateStock(productId, newQuantity) {
+            try {
+                const response = await fetch(`${WAREHOUSE_URL}/api/products/${productId}/stock`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ quantity: newQuantity })
+                });
+
+                if (response.ok) {
+                    showStatus(`Estoque atualizado para ${newQuantity} unidades`, 'success');
+                    loadProducts(); // Recarregar para mostrar mudanças
+                } else {
+                    showStatus('Erro ao atualizar estoque', 'error');
+                }
+            } catch (error) {
+                showStatus(`Erro: ${error.message}`, 'error');
+            }
+        }
+
+        function displayProducts(products) {
+            const container = document.getElementById('products-display');
+            container.innerHTML = '';
+            
+            if (products.length === 0) {
+                container.innerHTML = '<p>Nenhum produto encontrado. Clique em "Criar Produtos Exemplo" para começar.</p>';
+                return;
+            }
+            
+            products.forEach(product => {
+                const stockClass = product.stockQuantity > 5 ? 'stock-ok' : 'stock-low';
+                
+                const card = document.createElement('div');
+                card.className = `product-card ${stockClass}`;
+                card.innerHTML = `
+                    <h3>${product.name}</h3>
+                    <p><strong>Descrição:</strong> ${product.description || 'Sem descrição'}</p>
+                    <div class="product-info">
+                        <div class="info-item">💰 R$ ${product.price.toFixed(2)}</div>
+                        <div class="info-item">📦 ${product.stockQuantity} unidades</div>
+                        <div class="info-item">🏷️ ${product.category || 'Geral'}</div>
+                        <div class="info-item">🆔 ID: ${product.id}</div>
+                    </div>
+                    <div class="stock-actions">
+                        <input type="number" class="stock-input" value="${product.stockQuantity}" 
+                               min="0" id="stock-${product.id}">
+                        <button onclick="updateStock(${product.id}, document.getElementById('stock-${product.id}').value)"
+                                class="success">Atualizar Estoque</button>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function updateProductSelect(products) {
+            const select = document.getElementById('productSelect');
+            select.innerHTML = '<option value="">Selecione um produto</option>';
+            
+            products.forEach(product => {
+                if (product.stockQuantity > 0) {
+                    const option = document.createElement('option');
+                    option.value = product.id;
+                    option.textContent = `${product.name} - R$ ${product.price.toFixed(2)} (${product.stockQuantity} disponíveis)`;
+                    select.appendChild(option);
+                }
+            });
+        }
+
+        // Atualizar preço quando produto é selecionado
+        document.getElementById('productSelect').addEventListener('change', function() {
+            const productId = this.value;
+            const priceInput = document.getElementById('unitPrice');
+            
+            if (productId) {
+                const selectedProduct = currentProducts.find(p => p.id == productId);
+                if (selectedProduct) {
+                    priceInput.value = selectedProduct.price.toFixed(2);
+                }
+            } else {
+                priceInput.value = '';
+            }
+        });
+
+        // Carregar produtos automaticamente
+        window.onload = function() {
+            testConnection();
+            loadProducts();
+        };
+    </script>
+</body>
+</html>
